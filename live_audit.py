@@ -8,6 +8,7 @@ import sys
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
 from audit import audit
+from policy import review_policy
 
 def review(url):
     target = urlsplit(url)
@@ -20,6 +21,7 @@ def review(url):
         conn.connect()
         cert = conn.sock.getpeercert()
         protocol = conn.sock.version()
+        cipher = conn.sock.cipher()
         expires = datetime.fromtimestamp(ssl.cert_time_to_seconds(cert["notAfter"]), timezone.utc)
         path = target.path or "/"
         if target.query:
@@ -33,7 +35,8 @@ def review(url):
             if name.lower() == "set-cookie":
                 attrs = {part.strip().split("=", 1)[0].lower() for part in value.split(";")[1:]}
                 cookies.append({"secure": "secure" in attrs, "httponly": "httponly" in attrs, "samesite": "samesite" in attrs})
-        return {"http_status": response.status, "tls_protocol": protocol,
+        return {"http_status": response.status, "tls_protocol": protocol, "negotiated_cipher": cipher,
+                "policy_observations": review_policy(dict(headers)),
                 "certificate_expires_utc": expires.isoformat(),
                 "certificate_days_remaining": (expires - datetime.now(timezone.utc)).days,
                 "header_checks": checks, "cookie_attributes": cookies,
