@@ -2,6 +2,7 @@
 import argparse
 import json
 import html
+from policy import review_policy
 from pathlib import Path
 
 RULES = {
@@ -30,9 +31,10 @@ def main():
         parser.error(str(exc))
     results = audit(data)
     if args.format == "json":
-        print(json.dumps(results, indent=2))
+        print(json.dumps({'header_checks': results, 'policy_observations': review_policy(data)}, indent=2))
     else:
         rows = "".join("<tr>" + "".join("<td>" + html.escape(v) + "</td>" for v in r.values()) + "</tr>" for r in results)
+        rows += ''.join('<tr>' + ''.join('<td>' + html.escape(v) + '</td>' for v in r.values()) + '</tr>' for r in review_policy(data))
         print('<!doctype html><html lang="en"><meta charset="utf-8"><title>OpenSec Audit</title><h1>Header review</h1><table><tr><th>Header</th><th>Status</th><th>Guidance</th></tr>' + rows + '</table></html>')
 
 if __name__ == "__main__":
