@@ -42,3 +42,7 @@ Header presence is not proof of secure configuration. The percentage is coverage
 See CONTRIBUTING.md, SECURITY.md and CHANGELOG.md. Run the tests and include sanitized fixtures with proposed changes.
 
 MIT licensed.
+
+## Configuration observations and quality checks
+
+Offline and live JSON reports include contextual HSTS, CSP and nosniff observations. Live reports also show the negotiated cipher, not an enumeration of supported ciphers. The quality workflow checks installation on Linux, Windows and macOS and builds and runs the offline Docker example. These observations are not a comprehensive security verdict.
