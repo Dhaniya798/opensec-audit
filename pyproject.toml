@@ -13,4 +13,4 @@ opensec-audit = "audit:main"
 opensec-live = "live_audit:main"
 
 [tool.setuptools]
-py-modules = ["audit", "live_audit"]
+py-modules = ["audit", "live_audit", "policy"]
